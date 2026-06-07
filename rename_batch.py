@@ -1,6 +1,16 @@
 from pathlib import Path
 import re
 
+def save_name(target_directory: Path, name: str):
+        TXT_NAME = "name.txt"
+        if name == "":
+            print(f"{target_directory}: sem nome capturado.")
+            return
+        
+        arquivo = target_directory / TXT_NAME
+        arquivo.write_text(name, encoding='utf-8')
+                
+
 class DirectoryRenamer:
     def __init__(self, target_directory: str, regex_search: str, regex_replace: str):
         self.directory = Path(target_directory)
@@ -14,7 +24,10 @@ class DirectoryRenamer:
         else:
             base_name = item_path.name
             extension = ""
-        
+
+        item_name = re.sub(self.regex_search, "\\2", base_name)
+        save_name(item_path, item_name)
+
         base_name = re.sub(self.regex_search, self.regex_replace, base_name)
         
         base_name = base_name.strip()
@@ -44,7 +57,7 @@ class DirectoryRenamer:
 if __name__ == "__main__":
     caminho = input("Qual é o caminho do diretório?\n")
     regex_search = input("\n\nQual é a pesquisa RegEx?\n")
-    regex_search = ".+- ([A-Za-z0-9]{8}) -.+" if regex_search == "" else regex_search
+    regex_search = ".+- ([A-Za-z0-9]{8}) - (.+)" if regex_search == "" else regex_search
 
     regex_replace = input("\n\nQual é a substituição RegEx?\n")
     regex_replace = "\\1" if regex_replace == "" else regex_replace
